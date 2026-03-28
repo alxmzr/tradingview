@@ -1,0 +1,234 @@
+/* TradingView-like Dark Theme */
+:root {
+    --bg-color: #131722;
+    --panel-bg: #1a1f2e;
+    --text-color: #e6e6e6;
+    --muted-text: #888888;
+    --border-color: #2a2e39;
+    --green: #26a69a;
+    --red: #ef5350;
+    --blue: #2962ff;
+    --yellow: #ffca28;
+    --purple: #ab47bc;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    gap: 10px;
+}
+
+/* Header Styles */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background-color: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    height: 60px;
+}
+
+.title-section h1 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.symbol-info {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.controls-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.symbol-selector {
+    background-color: var(--panel-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    min-width: 120px;
+}
+
+.file-input {
+    background-color: var(--panel-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.symbol {
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--text-color);
+}
+
+.price {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--green);
+}
+
+/* Controls */
+.controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.control-btn {
+    background-color: var(--panel-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.control-btn:hover {
+    background-color: #2a2e39;
+    border-color: #3a3f4a;
+}
+
+.speed-display {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--yellow);
+    min-width: 30px;
+    text-align: center;
+}
+
+/* Chart Container */
+.chart-container {
+    flex: 1;
+    background-color: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 10px;
+    position: relative;
+}
+
+canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* Timeline Container */
+.timeline-container {
+    background-color: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 10px;
+    height: 80px;
+}
+
+.timeline-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: var(--muted-text);
+}
+
+#timeline-slider {
+    width: 100%;
+    margin-bottom: 5px;
+    cursor: pointer;
+}
+
+.timeline-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted-text);
+}
+
+/* Data Panel */
+.data-panel {
+    background-color: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 10px;
+    height: 60px;
+}
+
+.data-row {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.data-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.label {
+    font-size: 11px;
+    color: var(--muted-text);
+}
+
+.data-item span:last-child {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Chart.js Custom Styles */
+.chartjs-tooltip {
+    background-color: var(--panel-bg) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-color) !important;
+    font-size: 12px !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .data-row {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .controls {
+        flex-wrap: wrap;
+    }
+    
+    .symbol-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+}

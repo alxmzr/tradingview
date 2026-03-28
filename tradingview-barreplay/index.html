@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradingView Bar Replay - Professional</title>
+    <style>
+        /* TradingView Professional Dark Theme */
+        :root {
+            --tv-bg: #0f1217;
+            --tv-panel: #131722;
+            --tv-panel-2: #1a1f2e;
+            --tv-text: #e6e6e6;
+            --tv-text-2: #a7a7a7;
+            --tv-border: #2a2e39;
+            --tv-green: #26a69a;
+            --tv-red: #ef5350;
+            --tv-blue: #2962ff;
+            --tv-yellow: #ffca28;
+            --tv-purple: #ab47bc;
+            --tv-accent: #3a83ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--tv-bg);
+            color: var(--tv-text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header with TradingView styling */
+        .tv-header {
+            height: 44px;
+            background: linear-gradient(180deg, #1a1f2e 0%, #131722 100%);
+            border-bottom: 1px solid var(--tv-border);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .tv-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--tv-text);
+            letter-spacing: 0.3px;
+        }
+
+        .tv-symbol-info {
+            margin-left: 24px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .tv-symbol {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--tv-text);
+        }
+
+        .tv-price {
+            font-size: 16px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tv-change {
+            font-size: 12px;
+            font-weight: 500;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(38, 166, 154, 0.15);
+            color: var(--tv-green);
+            border: 1px solid rgba(38, 166, 154, 0.3);
+        }
+
+        .tv-change.down {
+            background: rgba(239, 83, 80, 0.15);
+            border-color: rgba(239, 83, 80, 0.3);
+            color: var(--tv-red);
+        }
+
+        /* Main layout */
+        .tv-main {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 44px);
+        }
+
+        /* Left sidebar */
+        .tv-sidebar {
+            width: 250px;
+            background: var(--tv-panel);
+            border-right: 1px solid var(--tv-border);
+            display: flex;
+            flex-direction: column;
+            padding: 12px;
+            gap: 12px;
+        }
+
+        .tv-sidebar-section {
+            background: var(--tv-panel-2);
+            border: 1px solid var(--tv-border);
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .tv-section-title {
+            font-size: 12px;
+            color: var(--tv-text-2);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        /* Controls */
+        .tv-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tv-control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .tv-label {
+            font-size: 11px;
+            color: var(--tv-text-2);
+        }
+
+        .tv-input, .tv-select {
+            background: #0f1217;
+            border: 1px solid var(--tv-border);
+            color: var(--tv-text);
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .tv-input:focus, .tv-select:focus {
+            border-color: var(--tv-accent);
+            box-shadow: 0 0 0 2px rgba(58, 131, 255, 0.1);
+        }
+
+        .tv-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .tv-btn {
+            flex: 1;
+            background: linear-gradient(180deg, #2a2f3a 0%, #222631 100%);
+            border: 1px solid var(--tv-border);
+            color: var(--tv-text);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tv-btn:hover {
+            background: linear-gradient(180deg, #323845 0%, #2a2f3a 100%);
+            border-color: #3a3f4a;
+        }
+
+        .tv-btn.primary {
+            background: linear-gradient(180deg, #3a83ff 0%, #2a67d1 100%);
+            border-color: #2a67d1;
+        }
+
+        .tv-btn.primary:hover {
+            background: linear-gradient(180deg, #4a93ff 0%, #3a77e1 100%);
+        }
+
+        .tv-btn.success {
+            background: linear-gradient(180deg, #26a69a 0%, #1e8a80 100%);
+            border-color: #1e8a80;
+        }
+
+        .tv-btn.danger {
+            background: linear-gradient(180deg, #ef5350 0%, #d3423f 100%);
+            border-color: #d3423f;
+        }
+
+        /* Chart area */
+        .tv-chart-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .tv-chart-header {
+            height: 32px;
+            background: var(--tv-panel);
+            border-bottom: 1px solid var(--tv-border);
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            gap: 16px;
+        }
+
+        .tv-chart-tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tv-tab {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--tv-text-2);
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tv-tab.active {
+            color: var(--tv-text);
+            border-color: var(--tv-border);
+            background: var(--tv-panel-2);
+        }
+
+        .tv-chart-container {
+            flex: 1;
+            position: relative;
+            background: var(--tv-panel);
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* Timeline */
+        .tv-timeline {
+            height: 60px;
+            background: var(--tv-panel);
+            border-top: 1px solid var(--tv-border);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 16px;
+        }
+
+        .tv-timeline-info {
+            display: flex;
+            gap: 24px;
+            font-size: 12px;
+            color: var(--tv-text-2);
+            min-width: 300px;
+        }
+
+        .tv-timeline-value {
+            color: var(--tv-text);
+            font-weight: 600;
+        }
+
+        .tv-slider-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tv-slider {
+            flex: 1;
+            height: 4px;
+            background: var(--tv-border);
+            border-radius: 2px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .tv-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--tv-accent);
+            border: 2px solid var(--tv-panel);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        /* Data panel */
+        .tv-data-panel {
+            height: 80px;
+            background: var(--tv-panel);
+            border-top: 1px solid var(--tv-border);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 24px;
+        }
+
+        .tv-data-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .tv-data-label {
+            font-size: 11px;
+            color: var(--tv-text-2);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tv-data-value {
+            font-size: 14px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: var(--tv-text);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .tv-sidebar {
+                width: 200px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .tv-sidebar {
+                width: 60px;
+                padding: 8px;
+            }
+            
+            .tv-symbol-info {
+                margin-left: 12px;
+                gap: 12px;
+            }
+            
+            .tv-timeline-info {
+                min-width: 200px;
+                gap: 16px;
+            }
+            
+            .tv-data-panel {
+                gap: 16px;
+                padding: 0 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tv-header {
+                padding: 0 12px;
+                height: 40px;
+            }
+            
+            .tv-symbol-info {
+                display: none;
+            }
+            
+            .tv-timeline {
+                flex-direction: column;
+                height: auto;
+                padding: 12px 16px;
+            }
+            
+            .tv-timeline-info {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .tv-data-panel {
+                flex-direction: column;
+                height: auto;
+                padding: 12px 16px;
+                gap: 12px;
+            }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+</head>
+<body>
+    <!-- TradingView Header -->
+    <div class="tv-header">
+        <div class="tv-title">TradingView Bar Replay</div>
+        <div class="tv-symbol-info">
+            <span class="tv-symbol" id="tv-symbol">BTC/USD</span>
+            <span class="tv-price" id="tv-price">$0.00</span>
+            <span class="tv-change" id="tv-change">+0.00%</span>
+        </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="tv-main">
+        <!-- Sidebar -->
+        <div class="tv-sidebar">
+            <div class="tv-sidebar-section">
+                <div class="tv-section-title">Data Management</div>
+                <div class="tv-controls">
+                    <div class="tv-control-group">
+                        <label class="tv-label">Symbol</label>
+                        <select id="tv-symbol-selector" class="tv-select">
+                            <option value="BTC/USD">BTC/USD</option>
+                            <option value="ETH/USD">ETH/USD</option>
+                            <option value="AAPL">AAPL</option>
+                            <option value="TSLA">TSLA</option>
+                        </select>
+                    </div>
+                    <div class="tv-control-group">
+                        <label class="tv-label">CSV Upload</label>
+                        <input type="file" id="tv-csv-input" accept=".csv" class="tv-input">
+                    </div>
+                    <div class="tv-buttons">
+                        <button id="tv-generate-btn" class="tv-btn success">Generate Data</button>
+                        <button id="tv-upload-btn" class="tv-btn">Upload CSV</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tv-sidebar-section">
+                <div class="tv-section-title">Playback Controls</div>
+                <div class="tv-controls">
+                    <div class="tv-buttons">
+                        <button id="tv-play-btn" class="tv-btn primary">▶ Play</button>
+                        <button id="tv-pause-btn" class="tv-btn">⏸ Pause</button>
+                        <button id="tv-reset-btn" class="tv-btn">⏮ Reset</button>
+                    </div>
+                    <div class="tv-control-group">
+                        <label class="tv-label">Speed</label>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <button id="tv-speed-down" class="tv-btn">−</button>
+                            <span id="tv-speed-display" style="min-width: 40px; text-align: center; font-weight: 600; color: var(--tv-yellow);">1.0x</span>
+                            <button id="tv-speed-up" class="tv-btn">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tv-sidebar-section">
+                <div class="tv-section-title">Statistics</div>
+                <div class="tv-controls">
+                    <div class="tv-control-group">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; color: var(--tv-text-2);">
+                            <span>Bars:</span>
+                            <span id="tv-bars-count" style="color: var(--tv-text); font-weight: 600;">0</span>
+                            <span>Duration:</span>
+                            <span id="tv-duration" style="color: var(--tv-text); font-weight: 600;">00:00:00</span>
+                            <span>Min Price:</span>
+                            <span id="tv-min-price" style="color: var(--tv-text); font-weight: 600;">$0.00</span>
+                            <span>Max Price:</span>
+                            <span id="tv-max-price" style="color: var(--tv-text); font-weight: 600;">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart Area -->
+        <div class="tv-chart-area">
+            <div class="tv-chart-header">
+                <div class="tv-chart-tabs">
+                    <div class="tv-tab active">Candlestick</div>
+                    <div class="tv-tab">Line</div>
+                    <div class="tv-tab">Area</div>
+                </div>
+            </div>
+            <div class="tv-chart-container">
+                <canvas id="tv-chart"></canvas>
+            </div>
+
+            <!-- Timeline -->
+            <div class="tv-timeline">
+                <div class="tv-timeline-info">
+                    <div>
+                        <div class="tv-timeline-value" id="tv-current-time">00:00:00</div>
+                        <div class="tv-label">Current</div>
+                    </div>
+                    <div>
+                        <div class="tv-timeline-value" id="tv-total-time">00:00:00</div>
+                        <div class="tv-label">Total</div>
+                    </div>
+                    <div>
+                        <div class="tv-timeline-value" id="tv-progress">0%</div>
+                        <div class="tv-label">Progress</div>
+                    </div>
+                </div>
+                <div class="tv-slider-container">
+                    <input type="range" id="tv-timeline-slider" class="tv-slider" min="0" max="100" value="0">
+                </div>
+            </div>
+
+            <!-- Data Panel -->
+            <div class="tv-data-panel">
+                <div class="tv-data-item">
+                    <span class="tv-data-label">Open</span>
+                    <span class="tv-data-value" id="tv-data-open">$0.00</span>
+                </div>
+                <div class="tv-data-item">
+                    <span class="tv-data-label">High</span>
+                    <span class="tv-data-value" id="tv-data-high">$0.00</span>
+                </div>
+                <div class="tv-data-item">
+                    <span class="tv-data-label">Low</span>
+                    <span class="tv-data-value" id="tv-data-low">$0.00</span>
+                </div>
+                <div class="tv-data-item">
+                    <span class="tv-data-label">Close</span>
+                    <span class="tv-data-value" id="tv-data-close">$0.00</span>
+                </div>
+                <div class="tv-data-item">
+                    <span class="tv-data-label">Volume</span>
+                    <span class="tv-data-value" id="tv-data-volume">0</span>
+                </div>
+                <div class="tv-data-item">
+                    <span class="tv-data-label">Change</span>
+                    <span class="tv-data-value" id="tv-data-change">0.00%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // TradingView Professional Bar Replay Implementation
+        class TradingViewBarReplay {
+            constructor() {
+                this.chart = null;
+                this.data = [];
+                this.currentIndex = 0;
+                this.isPlaying = false;
+                this.speed = 1;
+                this.animationFrameId = null;
+                this.lastUpdateTime = 0;
+                this.currentSymbol = 'BTC/USD';
+                this.apiBaseUrl = 'http://localhost:5000/api';
+                
+                this.init();
+            }
+
+            async init() {
+                await this.loadInitialData();
+                this.setupChart();
+                this.setupEventListeners();
+                this.updateDataPanel(0);
+                this.updateStatistics();
+            }
+
+            async loadInitialData() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/data/${this.currentSymbol}?limit=1000`);
+                    const data = await response.json();
+                    
+                    if (data.data && data.data.length > 0) {
+                        this.data = data.data.map(bar => ({
+                            time: new Date(bar.timestamp),
+                            open: bar.open,
+                            high: bar.high,
+                            low: bar.low,
+                            close: bar.close,
+                            volume: bar.volume
+                        }));
+                    } else {
+                        throw new Error('No data received');
+                    }
+                } catch (error) {
+                    console.log('Loading test data:', error);
+                    this.generateTestData();
+                }
+            }
+
+            generateTestData() {
+                const basePrice = 50000;
+                let currentPrice = basePrice;
+                
+                for (let i = 0; i < 1000; i++) {
+                    const time = new Date(Date.now() - (1000 - i) * 60000);
+                    const volatility = 0.02;
+                    const change = (Math.random() - 0.5) * 2 * volatility * currentPrice;
+                    currentPrice += change;
+                    
+                    if (currentPrice < 0) currentPrice = basePrice;
+                    
+                    const open = currentPrice;
+                    const close = currentPrice + (Math.random() - 0.5) * 100;
+                    const high = Math.max(open, close) + Math.random() * 200;
+                    const low = Math.min(open, close) - Math.random() * 200;
+                    const volume = Math.floor(Math.random() * 1000) + 100;
+                    
+                    this.data.push({
+                        time: time,
+                        open: open,
+                        high: high,
+                        low: low,
+                        close: close,
+                        volume: volume
+                    });
+                }
+            }
+
+            setupChart() {
+                const ctx = document.getElementById('tv-chart').getContext('2d');
+                
+                this.chart = new Chart(ctx, {
+                    type: 'candlestick',
+                    data: {
+                        datasets: [{
+                            label: 'Price',
+                            data: this.data.slice(0, 100),
+                            borderColor: 'rgba(46, 166, 154, 1)',
+                            borderWidth: 1,
+                            borderSkipped: false,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false,
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                                backgroundColor: 'rgba(20, 24, 33, 0.9)',
+                                borderColor: 'rgba(42, 131, 255, 0.3)',
+                                borderWidth: 1,
+                                titleColor: '#e6e6e6',
+                                bodyColor: '#e6e6e6',
+                                callbacks: {
+                                    title: function(context) {
+                                        return new Date(context[0].parsed.x).toLocaleString();
+                                    },
+                                    label: function(context) {
+                                        const data = context.raw;
+                                        return [
+                                            `Open: $${data.o.toFixed(2)}`,
+                                            `High: $${data.h.toFixed(2)}`,
+                                            `Low: $${data.l.toFixed(2)}`,
+                                            `Close: $${data.c.toFixed(2)}`,
+                                            `Volume: ${data.v}`
+                                        ];
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                type: 'time',
+                                time: {
+                                    unit: 'minute',
+                                    displayFormats: {
+                                        minute: 'HH:mm'
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                },
+                                ticks: {
+                                    color: '#a7a7a7',
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            },
+                            y: {
+                                position: 'right',
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                },
+                                ticks: {
+                                    color: '#a7a7a7',
+                                    font: {
+                                        size: 11
+                                    },
+                                    callback: function(value) {
+                                        return '$' + value.toLocaleString();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            setupEventListeners() {
+                // Controls
+                document.getElementById('tv-play-btn').addEventListener('click', () => this.play());
+                document.getElementById('tv-pause-btn').addEventListener('click', () => this.pause());
+                document.getElementById('tv-reset-btn').addEventListener('click', () => this.reset());
+                
+                // Speed controls
+                document.getElementById('tv-speed-up').addEventListener('click', () => this.changeSpeed(1));
+                document.getElementById('tv-speed-down').addEventListener('click', () => this.changeSpeed(-1));
+                
+                // Symbol selector
+                const symbolSelector = document.getElementById('tv-symbol-selector');
+                symbolSelector.addEventListener('change', (e) => this.changeSymbol(e.target.value));
+                
+                // Timeline slider
+                const slider = document.getElementById('tv-timeline-slider');
+                slider.max = this.data.length - 1;
+                slider.addEventListener('input', (e) => {
+                    this.pause();
+                    this.currentIndex = parseInt(e.target.value);
+                    this.updateChart();
+                    this.updateDataPanel(this.currentIndex);
+                    this.updateTimeline();
+                });
+                
+                // CSV upload
+                const csvInput = document.getElementById('tv-csv-input');
+                csvInput.addEventListener('change', (e) => this.uploadCSV(e.target.files[0]));
+                
+                document.getElementById('tv-upload-btn').addEventListener('click', () => {
+                    csvInput.click();
+                });
+                
+                document.getElementById('tv-generate-btn').addEventListener('click', () => this.generateData());
+                
+                // Update display
+                this.updateTimeline();
+                this.updateStatistics();
+            }
+
+            async changeSymbol(symbol) {
+                this.currentSymbol = symbol;
+                await this.loadInitialData();
+                this.reset();
+            }
+
+            async uploadCSV(file) {
+                if (!file) return;
+                
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('symbol', this.currentSymbol);
+                
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/upload`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const result = await response.json();
+                    if (response.ok) {
+                        await this.loadInitialData();
+                        this.reset();
+                        alert(`Successfully uploaded ${result.count} bars`);
+                    } else {
+                        alert(`Error: ${result.error}`);
+                    }
+                } catch (error) {
+                    alert(`Upload failed: ${error.message}`);
+                }
+            }
+
+            async generateData() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/generate`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            symbol: this.currentSymbol,
+                            periods: 1000,
+                            interval: '1min'
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    if (response.ok) {
+                        await this.loadInitialData();
+                        this.reset();
+                        alert(`Generated ${result.count} bars for ${result.symbol}`);
+                    } else {
+                        alert(`Error: ${result.error}`);
+                    }
+                } catch (error) {
+                    alert(`Generation failed: ${error.message}`);
+                }
+            }
+
+            play() {
+                if (this.isPlaying) return;
+                
+                this.isPlaying = true;
+                this.lastUpdateTime = performance.now();
+                this.animate();
+            }
+
+            pause() {
+                this.isPlaying = false;
+                if (this.animationFrameId) {
+                    cancelAnimationFrame(this.animationFrameId);
+                    this.animationFrameId = null;
+                }
+            }
+
+            reset() {
+                this.pause();
+                this.currentIndex = 0;
+                this.updateChart();
+                this.updateDataPanel(this.currentIndex);
+                document.getElementById('tv-timeline-slider').value = 0;
+                this.updateTimeline();
+            }
+
+            changeSpeed(direction) {
+                this.speed = Math.max(0.1, Math.min(10, this.speed + direction * 0.5));
+                document.getElementById('tv-speed-display').textContent = this.speed.toFixed(1) + 'x';
+            }
+
+            animate(timestamp) {
+                if (!this.isPlaying) return;
+                
+                const deltaTime = timestamp - this.lastUpdateTime;
+                this.lastUpdateTime = timestamp;
+                
+                const step = this.speed * deltaTime / 1000;
+                
+                this.currentIndex += step;
+                
+                if (this.currentIndex >= this.data.length - 1) {
+                    this.currentIndex = this.data.length - 1;
+                    this.pause();
+                }
+                
+                this.updateChart();
+                this.updateDataPanel(Math.floor(this.currentIndex));
+                this.updateTimeline();
+                
+                document.getElementById('tv-timeline-slider').value = Math.floor(this.currentIndex);
+                
+                this.animationFrameId = requestAnimationFrame((t) => this.animate(t));
+            }
+
+            updateChart() {
+                const visibleRange = 100;
+                const startIndex = Math.max(0, Math.floor(this.currentIndex) - visibleRange);
+                const endIndex = Math.min(this.data.length, Math.floor(this.currentIndex) + 20);
+                
+                const chartData = this.data.slice(startIndex, endIndex).map(bar => ({
+                    x: bar.time,
+                    o: bar.open,
+                    h: bar.high,
+                    l: bar.low,
+                    c: bar.close
+                }));
+                
+                this.chart.data.datasets[0].data = chartData;
+                this.chart.update('none');
+            }
+
+            updateDataPanel(index) {
+                const bar = this.data[index];
+                if (!bar) return;
+                
+                // Update price and change
+                const priceElement = document.getElementById('tv-price');
+                const changeElement = document.getElementById('tv-change');
+                const isUp = bar.close >= bar.open;
+                
+                priceElement.textContent = '$' + bar.close.toFixed(2);
+                priceElement.style.color = isUp ? 'var(--tv-green)' : 'var(--tv-red)';
+                
+                const change = ((bar.close - bar.open) / bar.open) * 100;
+                changeElement.textContent = (change >= 0 ? '+' : '') + change.toFixed(2) + '%';
+                changeElement.className = 'tv-change' + (change >= 0 ? '' : ' down');
+                
+                // Update data panel
+                document.getElementById('tv-data-open').textContent = '$' + bar.open.toFixed(2);
+                document.getElementById('tv-data-high').textContent = '$' + bar.high.toFixed(2);
+                document.getElementById('tv-data-low').textContent = '$' + bar.low.toFixed(2);
+                document.getElementById('tv-data-close').textContent = '$' + bar.close.toFixed(2);
+                document.getElementById('tv-data-volume').textContent = bar.volume.toLocaleString();
+                document.getElementById('tv-data-change').textContent = (change >= 0 ? '+' : '') + change.toFixed(2) + '%';
+                
+                // Update symbol
+                document.getElementById('tv-symbol').textContent = this.currentSymbol;
+            }
+
+            updateTimeline() {
+                const bar = this.data[Math.floor(this.currentIndex)];
+                if (!bar) return;
+                
+                const currentTime = new Date(bar.time);
+                const startTime = new Date(this.data[0].time);
+                const endTime = new Date(this.data[this.data.length - 1].time);
+                
+                document.getElementById('tv-current-time').textContent = currentTime.toLocaleTimeString();
+                document.getElementById('tv-total-time').textContent = this.formatTime(endTime - startTime);
+                
+                const progress = ((this.currentIndex / (this.data.length - 1)) * 100);
+                document.getElementById('tv-progress').textContent = progress.toFixed(1) + '%';
+            }
+
+            updateStatistics() {
+                if (this.data.length === 0) return;
+                
+                const minPrice = Math.min(...this.data.map(d => d.low));
+                const maxPrice = Math.max(...this.data.map(d => d.high));
+                const duration = this.data[this.data.length - 1].time - this.data[0].time;
+                
+                document.getElementById('tv-bars-count').textContent = this.data.length;
+                document.getElementById('tv-duration').textContent = this.formatTime(duration);
+                document.getElementById('tv-min-price').textContent = '$' + minPrice.toFixed(2);
+                document.getElementById('tv-max-price').textContent = '$' + maxPrice.toFixed(2);
+            }
+
+            formatTime(milliseconds) {
+                const totalSeconds = Math.floor(milliseconds / 1000);
+                const hours = Math.floor(totalSeconds / 3600);
+                const minutes = Math.floor((totalSeconds % 3600) / 60);
+                const seconds = totalSeconds % 60;
+                
+                return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new TradingViewBarReplay();
+        });
+    </script>
+</body>
+</html>
